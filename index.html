@@ -15,11 +15,14 @@
   button.main { width:100%; margin-top:14px; background:#1a73e8; color:#fff; border:none; padding:14px; border-radius:999px; font-size:16px; font-weight:bold; cursor:pointer; }
   .err { color:#f28b82; font-size:14px; margin-top:10px; display:none; }
   #results { margin-top: 26px; display:none; }
-  .cardrow { background:#303134; border-radius:12px; padding:12px 14px; margin-bottom:10px; display:flex; align-items:center; gap:10px; }
-  .cardrow .who { flex:1; font-size:15px; }
-  .cardrow .who b { color:#ffd700; }
-  .cardrow a { color:#8ab4f8; font-size:13px; word-break: break-all; }
-  .cardrow button { background:#d4af37; color:#202124; border:none; padding:8px 12px; border-radius:999px; font-size:13px; font-weight:bold; cursor:pointer; white-space:nowrap; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap:16px; }
+  .tile { text-align:center; }
+  .tile a.cardimg { display:block; text-decoration:none; border-radius:16px; overflow:hidden; box-shadow:0 8px 22px rgba(0,0,0,.5); background:linear-gradient(150deg,#2b7de9,#1a73e8); padding:20px 8px 16px; }
+  .tile .gift { font-size:44px; }
+  .tile .q { font-size:34px; font-weight:bold; color:rgba(255,255,255,.9); margin-top:2px; }
+  .tile .scratch { font-size:11px; letter-spacing:2px; color:#d3e3fd; margin-top:2px; }
+  .tile .cardno { margin-top:10px; font-size:15px; font-weight:bold; color:#e8eaed; }
+  .tile button { margin-top:8px; background:#d4af37; color:#202124; border:none; padding:8px 14px; border-radius:999px; font-size:13px; font-weight:bold; cursor:pointer; }
   .howto { background:#14532d; border-radius:12px; padding:14px; font-size:14px; line-height:1.55; margin-bottom:16px; }
   .foot { text-align:center; color:#9aa0a6; font-size:12px; margin-top:30px; }
 </style>
@@ -34,10 +37,10 @@
     <div class="err" id="err"></div>
     <div id="results">
       <div class="howto">
-        <b>How to give the cards:</b> Card 1 is for the <b>1st person</b> on your list, Card 2 for the <b>2nd person</b>, and so on.
-        Send each person only their own card link. The draw is random and secret - nobody gets their own name, and every name appears in exactly one card.
+        <b>How to give the cards:</b> Card 1 is for the <b>1st person</b> on your list, Card 2 for the <b>2nd person</b>, and so on - the cards below are shown in a random order on purpose, just use the card numbers.
+        Send each person only their own card. The draw is random and secret - nobody gets their own name, and every name appears in exactly one card.
       </div>
-      <div id="list"></div>
+      <div class="grid" id="list"></div>
     </div>
     <div class="foot">Made with the Christmas Friend scratch card maker. Names are never uploaded - the draw happens in your browser and each name travels inside its own card link only.</div>
   </div>
@@ -63,22 +66,21 @@
     var base = window.location.href.replace(/index\.html$/, '').replace(/\/?$/, '/');
     var list = document.getElementById('list');
     list.innerHTML = '';
-    raw.forEach(function(person, i) {
+    var order = shuffled(raw.map(function(_, i){ return i; }));
+    order.forEach(function(i) {
       var url = base + 'card.html?n=' + (i + 1) + '#' + encodeName(friends[i]);
-      var row = document.createElement('div'); row.className = 'cardrow';
-      var who = document.createElement('div'); who.className = 'who';
-      who.innerHTML = 'Card ' + (i + 1) + ' for <b></b><br>';
-      who.querySelector('b').textContent = person;
-      var a = document.createElement('a'); a.href = url; a.textContent = url; a.target = '_blank';
-      who.appendChild(a);
+      var tile = document.createElement('div'); tile.className = 'tile';
+      var a = document.createElement('a'); a.className = 'cardimg'; a.href = url; a.target = '_blank';
+      a.innerHTML = '<div class="gift">&#127873;</div><div class="q">?</div><div class="scratch">SCRATCH CARD</div>';
+      var no = document.createElement('div'); no.className = 'cardno'; no.textContent = 'Card ' + (i + 1);
       var btn = document.createElement('button'); btn.textContent = 'Copy link';
       btn.addEventListener('click', function() {
         var done = function(){ btn.textContent = 'Copied!'; setTimeout(function(){ btn.textContent = 'Copy link'; }, 1500); };
         if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(done, done); }
         else { var t = document.createElement('textarea'); t.value = url; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch(e){} document.body.removeChild(t); done(); }
       });
-      row.appendChild(who); row.appendChild(btn);
-      list.appendChild(row);
+      tile.appendChild(a); tile.appendChild(no); tile.appendChild(btn);
+      list.appendChild(tile);
     });
     document.getElementById('results').style.display = 'block';
     document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
