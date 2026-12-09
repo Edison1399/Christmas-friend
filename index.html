@@ -23,6 +23,7 @@
   .tile .scratch { font-size:11px; letter-spacing:2px; color:#d3e3fd; margin-top:2px; }
   .tile .cardno { margin-top:10px; font-size:15px; font-weight:bold; color:#e8eaed; }
   .tile button { margin-top:8px; background:#d4af37; color:#202124; border:none; padding:8px 14px; border-radius:999px; font-size:13px; font-weight:bold; cursor:pointer; }
+  .tile a.wa { display:inline-block; margin-top:8px; margin-left:6px; background:#25D366; color:#075E54; text-decoration:none; padding:8px 14px; border-radius:999px; font-size:13px; font-weight:bold; }
   .howto { background:#14532d; border-radius:12px; padding:14px; font-size:14px; line-height:1.55; margin-bottom:16px; }
   .foot { text-align:center; color:#9aa0a6; font-size:12px; margin-top:30px; }
 </style>
@@ -31,18 +32,18 @@
   <div class="wrap">
     <h1>&#127876; Christmas Friend</h1>
     <div class="sub">Secret Santa scratch card maker - free for anyone</div>
-    <label for="names">Type the names of everyone playing, one name per line (minimum 3 people):</label>
-    <textarea id="names" placeholder="e.g.&#10;Anita&#10;Rahul&#10;Priya&#10;Kumar"></textarea>
+    <label for="names">Type one person per line with their WhatsApp number (minimum 3 people):</label>
+    <textarea id="names" placeholder="e.g.&#10;Anita - 9876543210&#10;Rahul - 9876543211&#10;Priya - 9876543212&#10;Kumar - 9876543213"></textarea>
     <button class="main" id="makeBtn">Make my scratch cards</button>
     <div class="err" id="err"></div>
     <div id="results">
       <div class="howto">
-        <b>How to give the cards:</b> Send each person <b>one card</b> - tap a card image to open it, or tap <b>Copy link</b> under it and send that link.
-        No names and no card numbers are shown here, so the draw stays fully secret. Every name appears in exactly one card - if someone reveals their own name, just make the cards again for a fresh draw.
+        <b>How to give the cards:</b> Tap <b>Send on WhatsApp</b> under a card - WhatsApp opens with that person's chat and their card link ready, you just tap send. The cards are mixed, and no names or numbers are shown here, so nobody can tell who got whom.
+        Every name appears in exactly one card and nobody gets their own name - if someone still reveals their own name, just make the cards again for a fresh draw.
       </div>
       <div class="grid" id="list"></div>
     </div>
-    <div class="foot">Made with the Christmas Friend scratch card maker. Names are never uploaded - the draw happens in your browser and each name travels inside its own card link only.</div>
+    <div class="foot">Made with the Christmas Friend scratch card maker. Names and numbers are never uploaded - the draw happens in your browser and each name travels inside its own card link only.</div>
   </div>
 <script>
   function encodeName(n) {
@@ -54,19 +55,33 @@
     return a;
   }
   document.getElementById('makeBtn').addEventListener('click', function() {
-    var raw = document.getElementById('names').value.split('\n').map(function(s){ return s.trim(); }).filter(function(s){ return s.length > 0; });
+    var lines = document.getElementById('names').value.split('\n').map(function(s){ return s.trim(); }).filter(function(s){ return s.length > 0; });
     var err = document.getElementById('err');
+    var people = [], badLine = '';
+    lines.forEach(function(line, idx) {
+      var m = line.match(/^(.*?)[\s,\-\u2013]*(\+?\d[\d\s]{8,15}\d)\s*$/);
+      if (m) {
+        var digits = m[2].replace(/\D/g, '');
+        if (digits.length === 10) digits = '91' + digits;
+        if (digits.length >= 11 && digits.length <= 15) { people.push({ name: m[1].trim(), phone: digits }); return; }
+        badLine = 'Line ' + (idx + 1) + ': the WhatsApp number looks wrong - check it and try again.';
+      } else {
+        people.push({ name: line, phone: null });
+      }
+    });
     var seen = {}, dup = false;
-    raw.forEach(function(n){ if (seen[n.toLowerCase()]) dup = true; seen[n.toLowerCase()] = true; });
-    if (raw.length < 3) { err.textContent = 'Please enter at least 3 names, one per line.'; err.style.display = 'block'; return; }
+    people.forEach(function(p){ var k = p.name.toLowerCase(); if (seen[k]) dup = true; seen[k] = true; });
+    if (badLine) { err.textContent = badLine; err.style.display = 'block'; return; }
+    if (people.length < 3) { err.textContent = 'Please enter at least 3 people, one per line.'; err.style.display = 'block'; return; }
     if (dup) { err.textContent = 'Each name must be different - please remove duplicates.'; err.style.display = 'block'; return; }
     err.style.display = 'none';
+    var names = people.map(function(p){ return p.name; });
     var friends;
-    do { friends = shuffled(raw); } while (friends.some(function(f, i){ return f === raw[i]; }));
+    do { friends = shuffled(names); } while (friends.some(function(f, i){ return f === names[i]; }));
     var base = window.location.href.replace(/index\.html$/, '').replace(/\/?$/, '/');
     var list = document.getElementById('list');
     list.innerHTML = '';
-    var order = shuffled(raw.map(function(_, i){ return i; }));
+    var order = shuffled(people.map(function(_, i){ return i; }));
     order.forEach(function(i) {
       var url = base + 'card.html?n=' + (i + 1) + '#' + encodeName(friends[i]);
       var tile = document.createElement('div'); tile.className = 'tile';
@@ -79,6 +94,13 @@
         else { var t = document.createElement('textarea'); t.value = url; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch(e){} document.body.removeChild(t); done(); }
       });
       tile.appendChild(a); tile.appendChild(btn);
+      if (people[i].phone) {
+        var msg = '\uD83C\uDF84 Christmas Friend! Scratch your secret card to reveal your Christmas Friend: ' + url + ' (One-time view - once you reveal it, the card becomes invalid.)';
+        var wa = document.createElement('a'); wa.className = 'wa'; wa.target = '_blank';
+        wa.href = 'https://wa.me/' + people[i].phone + '?text=' + encodeURIComponent(msg);
+        wa.textContent = 'Send on WhatsApp';
+        tile.appendChild(wa);
+      }
       list.appendChild(tile);
     });
     document.getElementById('results').style.display = 'block';
