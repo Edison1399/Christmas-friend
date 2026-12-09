@@ -90,8 +90,8 @@
     ctx.globalCompositeOperation = 'destination-out';
     var drawing = false, revealed = false, checks = 0;
     function pos(e){ var r = canvas.getBoundingClientRect(); var t = e.touches ? e.touches[0] : e; return { x:(t.clientX-r.left)*(320/r.width), y:(t.clientY-r.top)*(320/r.height) }; }
-    function scratch(e){ if(!drawing) return; e.preventDefault(); var p = pos(e); ctx.beginPath(); ctx.arc(p.x,p.y,22,0,Math.PI*2); ctx.fill(); if(++checks % 12 === 0) checkDone(); }
-    function checkDone(){ try { var d = ctx.getImageData(0,0,320,320).data, clear=0, total=0; for(var i=3;i<d.length;i+=160){ total++; if(d[i]===0) clear++; } if(clear/total > 0.45) reveal(); } catch(e){} }
+    function scratch(e){ if(!drawing) return; e.preventDefault(); var p = pos(e); ctx.beginPath(); ctx.arc(p.x,p.y,22,0,Math.PI*2); ctx.fill(); if(++checks % 8 === 0) checkDone(); }
+    function checkDone(){ try { var x0=70, y0=85, w=180, h=160; var d = ctx.getImageData(x0,y0,w,h).data, clear=0, total=0; for(var i=3;i<d.length;i+=160){ total++; if(d[i]===0) clear++; } if(clear/total >= 0.65) reveal(); } catch(e){} }
     function reveal(){ if(revealed) return; revealed = true; markUsed(); canvas.style.transition='opacity .6s'; canvas.style.opacity='0'; setTimeout(function(){ canvas.style.display='none'; }, 650); document.getElementById('hint').style.display='none'; document.getElementById('done').style.display='block'; document.getElementById('revealBtn').style.display='none'; }
     canvas.addEventListener('mousedown', function(e){ drawing=true; scratch(e); });
     canvas.addEventListener('mousemove', scratch);
