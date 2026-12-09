@@ -37,8 +37,8 @@
     <div class="err" id="err"></div>
     <div id="results">
       <div class="howto">
-        <b>How to give the cards:</b> Card 1 is for the <b>1st person</b> on your list, Card 2 for the <b>2nd person</b>, and so on - the cards below are shown in a random order on purpose, just use the card numbers.
-        Send each person only their own card. The draw is random and secret - nobody gets their own name, and every name appears in exactly one card.
+        <b>How to give the cards:</b> Send each person <b>one card</b> - tap a card image to open it, or tap <b>Copy link</b> under it and send that link.
+        No names and no card numbers are shown here, so the draw stays fully secret. Every name appears in exactly one card - if someone reveals their own name, just make the cards again for a fresh draw.
       </div>
       <div class="grid" id="list"></div>
     </div>
@@ -72,14 +72,13 @@
       var tile = document.createElement('div'); tile.className = 'tile';
       var a = document.createElement('a'); a.className = 'cardimg'; a.href = url; a.target = '_blank';
       a.innerHTML = '<div class="gift">&#127873;</div><div class="q">?</div><div class="scratch">SCRATCH CARD</div>';
-      var no = document.createElement('div'); no.className = 'cardno'; no.textContent = 'Card ' + (i + 1);
       var btn = document.createElement('button'); btn.textContent = 'Copy link';
       btn.addEventListener('click', function() {
         var done = function(){ btn.textContent = 'Copied!'; setTimeout(function(){ btn.textContent = 'Copy link'; }, 1500); };
         if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(done, done); }
         else { var t = document.createElement('textarea'); t.value = url; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch(e){} document.body.removeChild(t); done(); }
       });
-      tile.appendChild(a); tile.appendChild(no); tile.appendChild(btn);
+      tile.appendChild(a); tile.appendChild(btn);
       list.appendChild(tile);
     });
     document.getElementById('results').style.display = 'block';
