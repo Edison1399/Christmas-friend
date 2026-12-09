@@ -15,15 +15,12 @@
   button.main { width:100%; margin-top:14px; background:#1a73e8; color:#fff; border:none; padding:14px; border-radius:999px; font-size:16px; font-weight:bold; cursor:pointer; }
   .err { color:#f28b82; font-size:14px; margin-top:10px; display:none; }
   #results { margin-top: 26px; display:none; }
-  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap:16px; }
-  .tile { text-align:center; }
-  .tile a.cardimg { display:block; text-decoration:none; border-radius:16px; overflow:hidden; box-shadow:0 8px 22px rgba(0,0,0,.5); background:linear-gradient(150deg,#2b7de9,#1a73e8); padding:20px 8px 16px; }
-  .tile .gift { font-size:44px; }
-  .tile .q { font-size:34px; font-weight:bold; color:rgba(255,255,255,.9); margin-top:2px; }
-  .tile .scratch { font-size:11px; letter-spacing:2px; color:#d3e3fd; margin-top:2px; }
-  .tile .cardno { margin-top:10px; font-size:15px; font-weight:bold; color:#e8eaed; }
-  .tile button { margin-top:8px; background:#d4af37; color:#202124; border:none; padding:8px 14px; border-radius:999px; font-size:13px; font-weight:bold; cursor:pointer; }
-  .tile a.wa { display:inline-block; margin-top:8px; margin-left:6px; background:#25D366; color:#075E54; text-decoration:none; padding:8px 14px; border-radius:999px; font-size:13px; font-weight:bold; }
+  .sendrow { background:#303134; border-radius:12px; padding:12px 14px; margin-bottom:10px; display:flex; align-items:center; gap:10px; }
+  .sendrow .who { flex:1; font-size:16px; }
+  .sendrow a.wa { background:#25D366; color:#075E54; text-decoration:none; padding:10px 16px; border-radius:999px; font-size:14px; font-weight:bold; white-space:nowrap; }
+  .sendrow a.wa.opened { background:#5f6368; color:#e8eaed; }
+  .sendrow button { background:#d4af37; color:#202124; border:none; padding:10px 16px; border-radius:999px; font-size:14px; font-weight:bold; cursor:pointer; white-space:nowrap; }
+  .sendrow .nonum { font-size:13px; color:#9aa0a6; }
   .howto { background:#14532d; border-radius:12px; padding:14px; font-size:14px; line-height:1.55; margin-bottom:16px; }
   .foot { text-align:center; color:#9aa0a6; font-size:12px; margin-top:30px; }
 </style>
@@ -34,14 +31,14 @@
     <div class="sub">Secret Santa scratch card maker - free for anyone</div>
     <label for="names">Type one person per line with their WhatsApp number (minimum 3 people):</label>
     <textarea id="names" placeholder="e.g.&#10;Anita - 9876543210&#10;Rahul - 9876543211&#10;Priya - 9876543212&#10;Kumar - 9876543213"></textarea>
-    <button class="main" id="makeBtn">Make my scratch cards</button>
+    <button class="main" id="makeBtn">Send cards to WhatsApp numbers</button>
     <div class="err" id="err"></div>
     <div id="results">
       <div class="howto">
-        <b>How to give the cards:</b> Tap <b>Send on WhatsApp</b> under a card - WhatsApp opens with that person's chat and their card link ready, you just tap send. The cards are mixed, and no names or numbers are shown here, so nobody can tell who got whom.
-        Every name appears in exactly one card and nobody gets their own name - if someone still reveals their own name, just make the cards again for a fresh draw.
+        <b>Your cards are ready - send them one by one:</b> Tap <b>Send on WhatsApp</b> next to each person - WhatsApp opens with their chat and their secret card link ready, you just tap send there, then come back for the next person.
+        The cards themselves are never shown here, and the draw is mixed in secret - nobody gets their own name, and every name appears in exactly one card.
       </div>
-      <div class="grid" id="list"></div>
+      <div id="list"></div>
     </div>
     <div class="foot">Made with the Christmas Friend scratch card maker. Names and numbers are never uploaded - the draw happens in your browser and each name travels inside its own card link only.</div>
   </div>
@@ -81,27 +78,31 @@
     var base = window.location.href.replace(/index\.html$/, '').replace(/\/?$/, '/');
     var list = document.getElementById('list');
     list.innerHTML = '';
-    var order = shuffled(people.map(function(_, i){ return i; }));
-    order.forEach(function(i) {
+    people.forEach(function(person, i) {
       var url = base + 'card.html?n=' + (i + 1) + '#' + encodeName(friends[i]);
-      var tile = document.createElement('div'); tile.className = 'tile';
-      var a = document.createElement('a'); a.className = 'cardimg'; a.href = url; a.target = '_blank';
-      a.innerHTML = '<div class="gift">&#127873;</div><div class="q">?</div><div class="scratch">SCRATCH CARD</div>';
-      var btn = document.createElement('button'); btn.textContent = 'Copy link';
-      btn.addEventListener('click', function() {
-        var done = function(){ btn.textContent = 'Copied!'; setTimeout(function(){ btn.textContent = 'Copy link'; }, 1500); };
-        if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(done, done); }
-        else { var t = document.createElement('textarea'); t.value = url; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch(e){} document.body.removeChild(t); done(); }
-      });
-      tile.appendChild(a); tile.appendChild(btn);
-      if (people[i].phone) {
+      var row = document.createElement('div'); row.className = 'sendrow';
+      var who = document.createElement('div'); who.className = 'who';
+      who.textContent = person.name;
+      row.appendChild(who);
+      if (person.phone) {
         var msg = '\uD83C\uDF84 Christmas Friend! Scratch your secret card to reveal your Christmas Friend: ' + url + ' (One-time view - once you reveal it, the card becomes invalid.)';
         var wa = document.createElement('a'); wa.className = 'wa'; wa.target = '_blank';
-        wa.href = 'https://wa.me/' + people[i].phone + '?text=' + encodeURIComponent(msg);
+        wa.href = 'https://wa.me/' + person.phone + '?text=' + encodeURIComponent(msg);
         wa.textContent = 'Send on WhatsApp';
-        tile.appendChild(wa);
+        wa.addEventListener('click', function() { wa.classList.add('opened'); wa.textContent = '\u2713 Opened - send more'; });
+        row.appendChild(wa);
+      } else {
+        var nonum = document.createElement('span'); nonum.className = 'nonum'; nonum.textContent = 'No number given';
+        row.appendChild(nonum);
+        var btn = document.createElement('button'); btn.textContent = 'Copy link';
+        btn.addEventListener('click', function() {
+          var done = function(){ btn.textContent = 'Copied!'; setTimeout(function(){ btn.textContent = 'Copy link'; }, 1500); };
+          if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(done, done); }
+          else { var t = document.createElement('textarea'); t.value = url; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch(e){} document.body.removeChild(t); done(); }
+        });
+        row.appendChild(btn);
       }
-      list.appendChild(tile);
+      list.appendChild(row);
     });
     document.getElementById('results').style.display = 'block';
     document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
