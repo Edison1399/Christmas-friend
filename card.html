@@ -40,6 +40,7 @@
       <canvas id="scratch" width="320" height="320"></canvas>
     </div>
     <div class="err" id="err" style="display:none">This card link is not valid. Ask the organiser for your card link again.</div>
+    <div class="err" id="used" style="display:none">&#128274; This card has already been viewed, so it is now invalid.<br>Ask the organiser for a new card.</div>
     <div class="hint" id="hint" style="display:none">Scratch the blue card with your finger to reveal the name</div>
     <div class="done" id="done">&#127873; Now you know your Christmas Friend. Keep it a secret! &#129323;</div>
     <button id="revealBtn" style="display:none">Scratch not working? Tap to reveal</button>
@@ -56,8 +57,14 @@
   var params = new URLSearchParams(window.location.search);
   var num = params.get('n');
   document.getElementById('cardNo').innerHTML = num ? 'Card No. <b>' + num + '</b>' : 'Your Card';
+  var usedKey = 'cf_used_' + (num || '') + '_' + window.location.hash.replace(/^#/, '');
+  function isUsed() { try { return !!localStorage.getItem(usedKey); } catch (e) { return false; } }
+  function markUsed() { try { localStorage.setItem(usedKey, '1'); } catch (e) {} }
   if (!name) {
     document.getElementById('err').style.display = 'block';
+  } else if (isUsed()) {
+    document.getElementById('used').style.display = 'block';
+    document.getElementById('cardNo').style.display = 'none';
   } else {
     document.getElementById('friendName').textContent = name;
     document.getElementById('wrap').style.display = 'block';
@@ -85,7 +92,7 @@
     function pos(e){ var r = canvas.getBoundingClientRect(); var t = e.touches ? e.touches[0] : e; return { x:(t.clientX-r.left)*(320/r.width), y:(t.clientY-r.top)*(320/r.height) }; }
     function scratch(e){ if(!drawing) return; e.preventDefault(); var p = pos(e); ctx.beginPath(); ctx.arc(p.x,p.y,22,0,Math.PI*2); ctx.fill(); if(++checks % 12 === 0) checkDone(); }
     function checkDone(){ try { var d = ctx.getImageData(0,0,320,320).data, clear=0, total=0; for(var i=3;i<d.length;i+=160){ total++; if(d[i]===0) clear++; } if(clear/total > 0.45) reveal(); } catch(e){} }
-    function reveal(){ if(revealed) return; revealed = true; canvas.style.transition='opacity .6s'; canvas.style.opacity='0'; setTimeout(function(){ canvas.style.display='none'; }, 650); document.getElementById('hint').style.display='none'; document.getElementById('done').style.display='block'; document.getElementById('revealBtn').style.display='none'; }
+    function reveal(){ if(revealed) return; revealed = true; markUsed(); canvas.style.transition='opacity .6s'; canvas.style.opacity='0'; setTimeout(function(){ canvas.style.display='none'; }, 650); document.getElementById('hint').style.display='none'; document.getElementById('done').style.display='block'; document.getElementById('revealBtn').style.display='none'; }
     canvas.addEventListener('mousedown', function(e){ drawing=true; scratch(e); });
     canvas.addEventListener('mousemove', scratch);
     window.addEventListener('mouseup', function(){ drawing=false; });
