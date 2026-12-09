@@ -4,25 +4,41 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Christmas Friend - Secret Santa Scratch Card Maker</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Christmas Friend - Secret Scratch Card">
+<meta property="og:description" content="Scratch the card to reveal your Christmas Friend! One-time view - once revealed, the card becomes invalid.">
+<meta property="og:image" content="https://files.catbox.moe/bi5iol.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://files.catbox.moe/bi5iol.png">
 <style>
   * { box-sizing: border-box; }
-  body { font-family: Arial, Helvetica, sans-serif; background:#202124; color:#e8eaed; margin:0; padding:24px 16px 40px; }
+  body { font-family: Arial, Helvetica, sans-serif; color:#fff8e7; margin:0; padding:24px 16px 40px;
+    background:
+      radial-gradient(circle at 12% 18%, rgba(255,255,255,.85) 0 2px, transparent 3px),
+      radial-gradient(circle at 82% 8%, rgba(255,255,255,.7) 0 2px, transparent 3px),
+      radial-gradient(circle at 65% 30%, rgba(255,255,255,.6) 0 1.5px, transparent 2.5px),
+      radial-gradient(circle at 28% 55%, rgba(255,255,255,.55) 0 1.5px, transparent 2.5px),
+      radial-gradient(circle at 90% 62%, rgba(255,255,255,.6) 0 2px, transparent 3px),
+      radial-gradient(circle at 45% 82%, rgba(255,255,255,.5) 0 1.5px, transparent 2.5px),
+      radial-gradient(circle at 8% 88%, rgba(255,255,255,.6) 0 2px, transparent 3px),
+      linear-gradient(160deg, #7f1d1d 0%, #14532d 55%, #052e16 100%);
+    background-color:#052e16; min-height:100vh; }
   .wrap { max-width: 560px; margin: 0 auto; }
   h1 { font-size: 26px; text-align:center; margin-bottom: 4px; }
-  .sub { text-align:center; color:#9aa0a6; margin-bottom: 22px; font-size: 14px; }
-  label { font-size: 14px; color:#d3e3fd; }
-  textarea { width:100%; height: 190px; margin-top:8px; border-radius:12px; border:1px solid #5f6368; background:#303134; color:#fff; padding:12px; font-size:16px; font-family: Arial, sans-serif; }
-  button.main { width:100%; margin-top:14px; background:#1a73e8; color:#fff; border:none; padding:14px; border-radius:999px; font-size:16px; font-weight:bold; cursor:pointer; }
+  .sub { text-align:center; color:#fde68a; margin-bottom: 22px; font-size: 14px; }
+  label { font-size: 14px; color:#fef3c7; }
+  textarea { width:100%; height: 190px; margin-top:8px; border-radius:12px; border:2px solid #d4af37; background:rgba(0,0,0,.45); color:#fff; padding:12px; font-size:16px; font-family: Arial, sans-serif; }
+  button.main { width:100%; margin-top:14px; background:linear-gradient(90deg,#b91c1c,#dc2626); color:#fff; border:2px solid #d4af37; padding:14px; border-radius:999px; font-size:16px; font-weight:bold; cursor:pointer; box-shadow:0 6px 18px rgba(0,0,0,.45); }
   .err { color:#f28b82; font-size:14px; margin-top:10px; display:none; }
   #results { margin-top: 26px; display:none; }
-  .sendrow { background:#303134; border-radius:12px; padding:12px 14px; margin-bottom:10px; display:flex; align-items:center; gap:10px; }
-  .sendrow .who { flex:1; font-size:16px; }
-  .sendrow a.wa { background:#25D366; color:#075E54; text-decoration:none; padding:10px 16px; border-radius:999px; font-size:14px; font-weight:bold; white-space:nowrap; }
-  .sendrow a.wa.opened { background:#5f6368; color:#e8eaed; }
-  .sendrow button { background:#d4af37; color:#202124; border:none; padding:10px 16px; border-radius:999px; font-size:14px; font-weight:bold; cursor:pointer; white-space:nowrap; }
-  .sendrow .nonum { font-size:13px; color:#9aa0a6; }
-  .howto { background:#14532d; border-radius:12px; padding:14px; font-size:14px; line-height:1.55; margin-bottom:16px; }
-  .foot { text-align:center; color:#9aa0a6; font-size:12px; margin-top:30px; }
+  .progress { text-align:center; font-size:15px; color:#fef3c7; margin-bottom:12px; }
+  a.bigsend { display:block; text-align:center; background:#25D366; color:#075E54; text-decoration:none; padding:16px; border-radius:999px; font-size:17px; font-weight:bold; box-shadow:0 6px 18px rgba(0,0,0,.45); }
+  button.bigcopy { display:block; width:100%; background:#d4af37; color:#202124; border:none; padding:16px; border-radius:999px; font-size:17px; font-weight:bold; cursor:pointer; }
+  .alldone { text-align:center; font-size:18px; color:#fde68a; padding:14px 0 4px; }
+  .howto { background:rgba(20,83,45,.92); border:1px solid #d4af37; border-radius:12px; padding:14px; font-size:14px; line-height:1.55; margin-bottom:16px; }
+  .foot { text-align:center; color:#fde68a; font-size:12px; margin-top:30px; }
 </style>
 </head>
 <body>
@@ -35,7 +51,7 @@
     <div class="err" id="err"></div>
     <div id="results">
       <div class="howto">
-        <b>Your cards are ready - send them one by one:</b> Tap <b>Send on WhatsApp</b> next to each person - WhatsApp opens with their chat and their secret card link ready, you just tap send there, then come back for the next person.
+        <b>Your cards are ready!</b> Tap the big green button - it opens the first person's WhatsApp with their secret card ready to send. Tap send there, come back to this page, and the button will be ready for the next person, until everyone has their card.
         The cards themselves are never shown here, and the draw is mixed in secret - nobody gets their own name, and every name appears in exactly one card.
       </div>
       <div id="list"></div>
@@ -78,32 +94,43 @@
     var base = window.location.href.replace(/index\.html$/, '').replace(/\/?$/, '/');
     var list = document.getElementById('list');
     list.innerHTML = '';
-    people.forEach(function(person, i) {
-      var url = base + 'card.html?n=' + (i + 1) + '#' + encodeName(friends[i]);
-      var row = document.createElement('div'); row.className = 'sendrow';
-      var who = document.createElement('div'); who.className = 'who';
-      who.textContent = person.name;
-      row.appendChild(who);
-      if (person.phone) {
-        var msg = '\uD83C\uDF84 Christmas Friend! Scratch your secret card to reveal your Christmas Friend: ' + url + ' (One-time view - once you reveal it, the card becomes invalid.)';
-        var wa = document.createElement('a'); wa.className = 'wa'; wa.target = '_blank';
-        wa.href = 'https://wa.me/' + person.phone + '?text=' + encodeURIComponent(msg);
-        wa.textContent = 'Send on WhatsApp';
-        wa.addEventListener('click', function() { wa.classList.add('opened'); wa.textContent = '\u2713 Opened - send more'; });
-        row.appendChild(wa);
-      } else {
-        var nonum = document.createElement('span'); nonum.className = 'nonum'; nonum.textContent = 'No number given';
-        row.appendChild(nonum);
-        var btn = document.createElement('button'); btn.textContent = 'Copy link';
-        btn.addEventListener('click', function() {
-          var done = function(){ btn.textContent = 'Copied!'; setTimeout(function(){ btn.textContent = 'Copy link'; }, 1500); };
-          if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(done, done); }
-          else { var t = document.createElement('textarea'); t.value = url; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch(e){} document.body.removeChild(t); done(); }
-        });
-        row.appendChild(btn);
-      }
-      list.appendChild(row);
+    var sendQueue = people.map(function(person, i) {
+      return { name: person.name, phone: person.phone, url: base + 'card.html?n=' + (i + 1) + '#' + encodeName(friends[i]) };
     });
+    var step = 0;
+    function renderStep() {
+      list.innerHTML = '';
+      if (step >= sendQueue.length) {
+        var done = document.createElement('div'); done.className = 'alldone';
+        done.innerHTML = '&#127876; All cards sent! Everyone has their Christmas Friend card.';
+        list.appendChild(done);
+        return;
+      }
+      var item = sendQueue[step];
+      var prog = document.createElement('div'); prog.className = 'progress';
+      prog.textContent = 'Sending ' + (step + 1) + ' of ' + sendQueue.length;
+      list.appendChild(prog);
+      if (item.phone) {
+        var msg = '\uD83C\uDF84 Christmas Friend! Scratch your secret card to reveal your Christmas Friend: ' + item.url + ' (One-time view - once you reveal it, the card becomes invalid.)';
+        var wa = document.createElement('a'); wa.className = 'bigsend'; wa.target = '_blank';
+        wa.href = 'https://wa.me/' + item.phone + '?text=' + encodeURIComponent(msg);
+        wa.textContent = 'Send to ' + item.name + ' on WhatsApp';
+        wa.addEventListener('click', function() { step++; setTimeout(renderStep, 600); });
+        list.appendChild(wa);
+      } else {
+        var note = document.createElement('div'); note.className = 'progress';
+        note.textContent = item.name + ' has no WhatsApp number - copy their card link instead:';
+        list.appendChild(note);
+        var btn = document.createElement('button'); btn.className = 'bigcopy'; btn.textContent = 'Copy link for ' + item.name;
+        btn.addEventListener('click', function() {
+          var go = function(){ step++; renderStep(); };
+          if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(item.url).then(go, go); }
+          else { var t = document.createElement('textarea'); t.value = item.url; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch(e){} document.body.removeChild(t); go(); }
+        });
+        list.appendChild(btn);
+      }
+    }
+    renderStep();
     document.getElementById('results').style.display = 'block';
     document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
   });
