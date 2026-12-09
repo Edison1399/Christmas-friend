@@ -62,16 +62,20 @@
     <button id="revealBtn" style="display:none">Scratch not working? Tap to reveal</button>
   </div>
 <script>
-  function decodeName() {
+  function decodeCard() {
     try {
       var h = window.location.hash.replace(/^#/, '');
       if (!h) return null;
-      return decodeURIComponent(escape(atob(h.replace(/-/g,'+').replace(/_/g,'/'))));
+      var decoded = decodeURIComponent(escape(atob(h.replace(/-/g,'+').replace(/_/g,'/'))));
+      var m = decoded.match(/^(\d+):([\s\S]*)$/);
+      if (m) return { num: m[1], name: m[2] };
+      return { num: null, name: decoded };
     } catch (e) { return null; }
   }
-  var name = decodeName();
+  var card = decodeCard();
+  var name = card ? card.name : null;
   var params = new URLSearchParams(window.location.search);
-  var num = params.get('n');
+  var num = params.get('n') || (card ? card.num : null);
   document.getElementById('cardNo').innerHTML = num ? 'Card No. <b>' + num + '</b>' : 'Your Card';
   var usedKey = 'cf_used_' + (num || '') + '_' + window.location.hash.replace(/^#/, '');
   function isUsed() { try { return !!localStorage.getItem(usedKey); } catch (e) { return false; } }
