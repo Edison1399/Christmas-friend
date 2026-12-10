@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: christmas-friend
+    runtime: node
+    plan: free
+    rootDir: fullstack/server
+    buildCommand: cd ../web && npm install && npm run build && cd ../server && npm install && npm run build && mkdir -p public && cp -r ../web/dist/* public/
+    startCommand: node dist/main.js
+    envVars:
+      - key: NODE_ENV
+        value: production
